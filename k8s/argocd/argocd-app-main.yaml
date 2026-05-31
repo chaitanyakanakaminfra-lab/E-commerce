@@ -1,0 +1,31 @@
+# ── ArgoCD Application: E-commerce App ───────────────────
+# Manages all app Kubernetes resources (MongoDB, Backend, Frontend)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ecommerce-app
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-org/ecommerce-repo   # Replace with your repo
+    targetRevision: main
+    path: k8s/app              # Watches the app folder
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ecommerce
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+  # Ignore StatefulSet volume differences (managed by K8s internally)
+  ignoreDifferences:
+    - group: apps
+      kind: StatefulSet
+      jsonPointers:
+        - /spec/volumeClaimTemplates
